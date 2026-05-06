@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Breach Checker</title>
+  <style>
+    :root {
+      --bg: #f4efe8;
+      --panel: rgba(255, 252, 247, 0.86);
+      --panel-strong: #fffaf2;
+      --ink: #182126;
+      --muted: #5b676d;
+      --accent: #0f766e;
+      --accent-2: #f59e0b;
+      --border: rgba(24, 33, 38, 0.12);
+      --shadow: 0 18px 45px rgba(61, 42, 21, 0.12);
+      --radius: 22px;
+      --mono: "SFMono-Regular", "Consolas", "Liberation Mono", monospace;
+      --sans: "Avenir Next", "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(245, 158, 11, 0.24), transparent 30%),
+        radial-gradient(circle at top right, rgba(15, 118, 110, 0.16), transparent 28%),
+        linear-gradient(180deg, #fbf6ef 0%, #efe6da 100%);
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    .hero,
+    .card {
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 32px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      right: -60px;
+      top: -40px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(15, 118, 110, 0.24), transparent 70%);
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 12px;
+      line-height: 1.1;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 5vw, 4.5rem);
+      max-width: 11ch;
+      letter-spacing: -0.04em;
+    }
+
+    h2 {
+      font-size: clamp(1.4rem, 2vw, 2rem);
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 16px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.12);
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+    }
+
+    .hero-grid,
+    .grid-2,
+    .grid-3 {
+      display: grid;
+      gap: 20px;
+    }
+
+    .hero-grid {
+      grid-template-columns: 1.4fr 1fr;
+      align-items: end;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .stack {
+      display: grid;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .card {
+      padding: 24px;
+    }
+
+    .callout {
+      padding: 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.12), rgba(245, 158, 11, 0.12));
+      border: 1px solid rgba(15, 118, 110, 0.1);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .badge {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(24, 33, 38, 0.06);
+      color: var(--ink);
+      font-size: 0.9rem;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(120px, 1fr));
+      gap: 12px;
+      align-items: center;
+      margin-top: 18px;
+    }
+
+    .flow-step {
+      min-height: 110px;
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-strong);
+      border: 1px solid var(--border);
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+
+    .flow-step strong {
+      font-size: 0.92rem;
+    }
+
+    .arrow {
+      text-align: center;
+      font-size: 1.5rem;
+      color: var(--accent);
+    }
+
+    pre,
+    code {
+      font-family: var(--mono);
+    }
+
+    pre {
+      margin: 0;
+      padding: 18px;
+      border-radius: 18px;
+      background: #171d21;
+      color: #edf6f5;
+      overflow-x: auto;
+      line-height: 1.5;
+      font-size: 0.9rem;
+    }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .memory-item {
+      border-radius: 16px;
+      padding: 16px;
+      background: var(--panel-strong);
+      border: 1px solid var(--border);
+    }
+
+    .memory-item span {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .memory-item code {
+      word-break: break-all;
+      color: var(--accent);
+    }
+
+    .demo-row {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    input, button {
+      font: inherit;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: white;
+    }
+
+    button {
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--accent);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .demo-output {
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(24, 33, 38, 0.05);
+      border: 1px solid var(--border);
+      min-height: 72px;
+    }
+
+    ul {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .warning {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-left: 5px solid var(--accent-2);
+      border-radius: 14px;
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .section-title {
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .grid-2,
+      .grid-3,
+      .memory-grid,
+      .flow {
+        grid-template-columns: 1fr;
+      }
+
+      .arrow {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="hero-grid">
+        <div class="stack">
+          <div>
+            <div class="eyebrow">Educational Python Project</div>
+            <h1>Password Breach Checker</h1>
+            <p>
+              A beginner-friendly CLI app that checks whether a password appears in known breach data
+              without sending the raw password to the API.
+            </p>
+          </div>
+          <div class="badge-row">
+            <div class="badge">Python CLI</div>
+            <div class="badge">Requests API</div>
+            <div class="badge">SHA-1 Range Lookup</div>
+            <div class="badge">K-Anonymity</div>
+          </div>
+        </div>
+        <div class="callout">
+          <h2>What This Page Shows</h2>
+          <p>
+            This page explains how the checker works. A password is hashed locally,
+            only the first 5 characters of the hash are sent to the API, and the
+            remaining characters are compared locally to see whether the password
+            appears in known breach data.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="stack">
+      <section class="grid-2">
+        <article class="card">
+          <h2 class="section-title">What Problem Does This Solve?</h2>
+          <p>
+            Users often choose passwords that have already appeared in breach datasets. This tool checks
+            whether a password is already known in breach data, which can help with password education,
+            security awareness, signup rules, and password reset checks.
+          </p>
+        </article>
+        <article class="card">
+          <h2 class="section-title">How It Protects Privacy</h2>
+          <p>
+            The raw password never leaves the local machine. Only the first 5 characters of the SHA-1 hash
+            are sent to the Pwned Passwords API. That means your exact password is hidden inside a crowd.
+          </p>
+        </article>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">Step-by-Step Visual Flow</h2>
+        <div class="flow">
+          <div class="flow-step"><strong>1. Password</strong><p>User enters a password in the CLI.</p></div>
+          <div class="arrow">→</div>
+          <div class="flow-step"><strong>2. SHA-1</strong><p>The script hashes it locally.</p></div>
+          <div class="arrow">→</div>
+          <div class="flow-step"><strong>3. Prefix</strong><p>Only the first 5 hash characters are sent.</p></div>
+          <div class="arrow">→</div>
+          <div class="flow-step"><strong>4. API</strong><p>The API returns many possible suffix matches.</p></div>
+          <div class="arrow">→</div>
+          <div class="flow-step"><strong>5. Compare</strong><p>The suffix is matched locally.</p></div>
+          <div class="arrow">→</div>
+          <div class="flow-step"><strong>6. Result</strong><p>The tool reports breach count or not found.</p></div>
+        </div>
+      </section>
+
+      <section class="grid-2">
+        <article class="card">
+          <h2 class="section-title">Code Walkthrough Snapshot</h2>
+          <pre><code>def build_hash_prefix_and_suffix(password: str) -> tuple[str, str]:
+    full_sha1_hash = hashlib.sha1(
+        password.encode("utf-8")
+    ).hexdigest().upper()
+    hash_prefix = full_sha1_hash[:5]
+    hash_suffix = full_sha1_hash[5:]
+    return hash_prefix, hash_suffix</code></pre>
+        </article>
+        <article class="card">
+          <h2 class="section-title">Why This Function Matters</h2>
+          <ul>
+            <li>It keeps the sensitive work local.</li>
+            <li>It prepares the exact API format needed for range lookup.</li>
+            <li>It is easy to explain line by line while learning the project.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">Line-by-Line Explanation</h2>
+        <ul>
+          <li>`password.encode("utf-8")` converts the text password into bytes for hashing.</li>
+          <li>`hashlib.sha1(...)` creates a SHA-1 hash because the API expects that format.</li>
+          <li>`.hexdigest().upper()` converts the hash to uppercase hexadecimal text.</li>
+          <li>`[:5]` selects the prefix sent to the API.</li>
+          <li>`[5:]` keeps the suffix local for the privacy-preserving comparison.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">Memory Snapshot</h2>
+        <p>These variables help explain the data flow during execution.</p>
+        <div class="memory-grid">
+          <div class="memory-item"><span>password_input</span><code>password</code></div>
+          <div class="memory-item"><span>full_sha1_hash</span><code>5BAA61E4C9B93F3F0682250B6CF8331B7EE68FD8</code></div>
+          <div class="memory-item"><span>hash_prefix</span><code>5BAA6</code></div>
+          <div class="memory-item"><span>hash_suffix</span><code>1E4C9B93F3F0682250B6CF8331B7EE68FD8</code></div>
+          <div class="memory-item"><span>api_response_text</span><code>1E4C9B93F3F0682250B6CF8331B7EE68FD8:26230667</code></div>
+          <div class="memory-item"><span>breach_count</span><code>26230667</code></div>
+        </div>
+      </section>
+
+      <section class="grid-2">
+        <article class="card">
+          <h2 class="section-title">How to Explain This Project</h2>
+          <p>
+            This project checks whether a password appears in known breach data while avoiding
+            sending the raw password over the network. It hashes the password locally, sends only the first 5
+            characters of the SHA-1 hash, and compares the returned suffixes locally. It also includes error
+            handling, unit tests with mocked API calls, and a visual explainer page for learning.
+          </p>
+        </article>
+        <article class="card">
+          <h2 class="section-title">Trade-Offs and Security Notes</h2>
+          <ul>
+            <li>SHA-1 is used here only because the API requires it for range lookup.</li>
+            <li>SHA-1 is not safe for password storage.</li>
+            <li>Not found does not mean strong.</li>
+            <li>CLI arguments can be visible in shell history or process listings.</li>
+            <li>A production system would need stronger privacy and operational review.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="grid-2">
+        <article class="card">
+          <h2 class="section-title">Where This Idea Can Be Useful</h2>
+          <ul>
+            <li>Signup password checks</li>
+            <li>Password reset flows</li>
+            <li>Internal security tooling</li>
+            <li>Security awareness demos</li>
+            <li>Checks for commonly breached passwords</li>
+          </ul>
+          <p style="margin-top: 14px;">
+            A production design should never send raw passwords to third parties and should use secure
+            password storage methods such as Argon2, bcrypt, or PBKDF2.
+          </p>
+        </article>
+        <article class="card">
+          <h2 class="section-title">Run Locally</h2>
+          <pre><code>python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python password_checker.py password123 anotherpassword
+python -m unittest discover -s tests -v</code></pre>
+        </article>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">Interactive Mock Demo</h2>
+        <p>
+          This small demo is educational only. It uses fake local example data and does not call the real API.
+        </p>
+        <div class="demo-row">
+          <input id="demoPassword" type="text" value="password" aria-label="Mock password input">
+          <button id="runDemo" type="button">Run Mock Demo</button>
+          <div id="demoOutput" class="demo-output">Click the button to see the staged fake lookup.</div>
+        </div>
+        <div class="warning">
+          <strong>Warning:</strong> This page is educational. Do not paste sensitive real passwords into demo pages unless you fully trust the environment.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const runDemoButton = document.getElementById("runDemo");
+    const demoPasswordInput = document.getElementById("demoPassword");
+    const demoOutput = document.getElementById("demoOutput");
+
+    runDemoButton.addEventListener("click", () => {
+      const passwordInput = demoPasswordInput.value || "password";
+      const fullSha1Hash = "5BAA61E4C9B93F3F0682250B6CF8331B7EE68FD8";
+      const hashPrefix = fullSha1Hash.slice(0, 5);
+      const hashSuffix = fullSha1Hash.slice(5);
+      const fakeApiResponse = [
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA:4",
+        `${hashSuffix}:26230667`,
+        "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF:2"
+      ];
+
+      demoOutput.innerHTML = `
+        <strong>Mock walkthrough for:</strong> <code>${passwordInput}</code><br>
+        Local SHA-1 hash: <code>${fullSha1Hash}</code><br>
+        Prefix sent to API: <code>${hashPrefix}</code><br>
+        Fake returned suffixes: <code>${fakeApiResponse.join(" | ")}</code><br>
+        Local comparison found: <code>${hashSuffix}</code><br>
+        Result: password found <strong>26230667</strong> time(s) in breach data.
+      `;
+    });
+  </script>
+</body>
+</html>

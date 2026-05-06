@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.idea/
+.coverage
+.mypy_cache/
+.ruff_cache/
+*.pyc
+*.pyo
+*.DS_Store
+
+# Keep private prep material and local machine files out of Git.
+private_notes/
